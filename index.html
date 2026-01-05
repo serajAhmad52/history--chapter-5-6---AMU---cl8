@@ -1,0 +1,2041 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integral School - History Test System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-database-compat.js"></script>
+    <style>
+        :root {
+            --primary: #2C3E50;
+            --secondary: #3498DB;
+            --accent: #E74C3C;
+            --success: #27AE60;
+            --danger: #C0392B;
+            --warning: #F39C12;
+            --info: #2980B9;
+            --school-color: #1A5276;
+            --teacher-color: #8E44AD;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            min-height: 100vh;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        /* HEADER STYLES */
+        .header {
+            background: linear-gradient(to right, var(--school-color), var(--primary));
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .main-title {
+            font-size: 32px;
+            font-weight: 900;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            color: #FFD700;
+            letter-spacing: 1px;
+        }
+        
+        .sub-title {
+            font-size: 22px;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #FFF;
+        }
+        
+        .subject-info {
+            font-size: 18px;
+            margin-bottom: 15px;
+            opacity: 0.9;
+            color: #ECF0F1;
+        }
+        
+        .teacher-info-box {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px auto;
+            max-width: 600px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .teacher-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #FFD700;
+            margin-bottom: 5px;
+        }
+        
+        .teacher-email {
+            font-size: 16px;
+            color: #AED6F1;
+            margin-bottom: 5px;
+        }
+        
+        .timer-info {
+            font-size: 20px;
+            font-weight: 700;
+            color: #FF6B6B;
+            margin-top: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 8px 15px;
+            border-radius: 30px;
+            display: inline-block;
+        }
+        
+        .header-buttons {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .mode-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 12px 30px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .mode-btn:hover, .mode-btn.active {
+            background: white;
+            color: var(--primary);
+            transform: translateY(-3px);
+        }
+        
+        /* MAIN CONTENT AREA */
+        .main-content {
+            padding: 0;
+        }
+        
+        /* STUDENT SECTION */
+        .student-section, .teacher-section {
+            display: none;
+            padding: 30px;
+        }
+        
+        .student-section.active, .teacher-section.active {
+            display: block;
+        }
+        
+        /* FORM STYLES */
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 15px;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--accent);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
+        }
+        
+        /* DATE SELECTION STYLES */
+        .date-selection {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .date-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* BUTTON STYLES */
+        .action-btn {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 10px;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .start-btn {
+            background: linear-gradient(to right, var(--success), #2ECC71);
+        }
+        
+        .submit-btn {
+            background: linear-gradient(to right, #E74C3C, #C0392B);
+        }
+        
+        .whatsapp-btn {
+            background: #25D366;
+        }
+        
+        /* TEST SECTION */
+        .test-section {
+            display: none;
+            padding: 0;
+        }
+        
+        .timer-section {
+            padding: 15px 25px;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+        
+        .timer {
+            font-size: 32px;
+            font-weight: 800;
+            color: #FFEB3B;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            min-width: 120px;
+            text-align: center;
+        }
+        
+        /* QUESTIONS */
+        .questions-container {
+            padding: 25px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .question {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .question-text {
+            font-weight: 600;
+            font-size: 17px;
+            margin-bottom: 15px;
+            color: var(--primary);
+            line-height: 1.5;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        
+        .option {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 15px;
+            background-color: #f9f9f9;
+        }
+        
+        .option:hover {
+            background-color: #e3f2fd;
+            border-color: #90caf9;
+            transform: translateY(-2px);
+        }
+        
+        .option.selected {
+            background-color: #bbdefb;
+            border-color: #2196f3;
+            font-weight: bold;
+        }
+        
+        /* SUBMISSION CONFIRMATION */
+        .confirmation-section {
+            text-align: center;
+            padding: 40px 30px;
+            display: none;
+        }
+        
+        .confirmation-box {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px auto;
+            max-width: 700px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e9ecef;
+        }
+        
+        .confirmation-icon {
+            font-size: 70px;
+            color: var(--success);
+            margin-bottom: 20px;
+        }
+        
+        .confirmation-title {
+            color: var(--success);
+            font-size: 28px;
+            margin-bottom: 15px;
+            font-weight: 800;
+        }
+        
+        .confirmation-message {
+            font-size: 18px;
+            line-height: 1.6;
+            color: #555;
+            margin-bottom: 25px;
+        }
+        
+        .teacher-contact-box {
+            background: #E8F4FC;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 25px 0;
+            border-left: 5px solid var(--info);
+            text-align: left;
+        }
+        
+        .teacher-contact-title {
+            color: var(--info);
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        
+        .contact-detail {
+            margin: 10px 0;
+            font-size: 16px;
+        }
+        
+        .contact-label {
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        /* TEACHER DASHBOARD */
+        .teacher-dashboard {
+            display: none;
+        }
+        
+        /* FILTER SECTION */
+        .filter-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: flex-end;
+        }
+        
+        .filter-group {
+            flex: 1;
+            min-width: 180px;
+        }
+        
+        .filter-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-top: 5px solid var(--primary);
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+        
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .results-table th {
+            background: var(--primary);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 700;
+        }
+        
+        .results-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .results-table tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .score-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 13px;
+        }
+        
+        .excellent { background: #e8f5e9; color: var(--success); }
+        .good { background: #e3f2fd; color: var(--primary); }
+        .average { background: #fff3e0; color: var(--warning); }
+        .poor { background: #ffebee; color: var(--danger); }
+        
+        /* LOGIN BOX */
+        .login-box {
+            max-width: 400px;
+            margin: 50px auto;
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .login-title {
+            color: var(--primary);
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 24px;
+        }
+        
+        /* MESSAGES */
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-weight: 600;
+            text-align: center;
+            display: none;
+        }
+        
+        .success { background: #e8f5e9; color: var(--success); border: 1px solid #c8e6c9; }
+        .error { background: #ffebee; color: var(--danger); border: 1px solid #ffcdd2; }
+        
+        /* Password input styling */
+        .password-wrapper {
+            position: relative;
+        }
+        
+        .password-wrapper input {
+            padding-right: 40px;
+        }
+        
+        .toggle-password {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #666;
+        }
+        
+        /* MANUAL ENTRY */
+        .manual-entry {
+            background: #fff8e1;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .manual-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-title {
+                font-size: 24px;
+            }
+            
+            .sub-title {
+                font-size: 18px;
+            }
+            
+            .subject-info {
+                font-size: 16px;
+            }
+            
+            .action-btn {
+                padding: 12px 25px;
+                font-size: 16px;
+            }
+            
+            .form-row, .filter-row {
+                flex-direction: column;
+            }
+            
+            .date-selection {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .results-table {
+                font-size: 14px;
+            }
+            
+            .timer {
+                font-size: 24px;
+                min-width: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER WITH MODE SELECTION -->
+        <div class="header">
+            <h1 class="main-title">INTEGRAL SCHOOL PAHLAM SB PUR SAHARSA</h1>
+            <h2 class="sub-title">AMU CHAMPS CLASS 9TH</h2>
+            <div class="subject-info">SUBJECT: HISTORY | Chapter: "When People Rebel – 1857 and After" and "Weavers, Iron Smelters and Factory Owners"</div>
+            
+            <div class="teacher-info-box">
+                <div class="teacher-name">Teacher: Md Seraj Ahmad</div>
+                <div class="teacher-email">Email: seraj52.sab@gmail.com</div>
+            </div>
+            
+            <div class="timer-info">⏰ Test Duration: 40 Minutes</div>
+            
+            <div class="header-buttons">
+                <button class="mode-btn active" id="studentModeBtn">
+                    <i class="fas fa-user-graduate"></i> Student Mode
+                </button>
+                <button class="mode-btn" id="teacherModeBtn">
+                    <i class="fas fa-chalkboard-teacher"></i> Teacher Mode
+                </button>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <!-- ========== STUDENT SECTION ========== -->
+            <div class="student-section active" id="studentSection">
+                <!-- Student Registration Form -->
+                <div class="form-section" id="studentForm">
+                    <h2 style="text-align: center; color: var(--primary); margin-bottom: 25px;">
+                        <i class="fas fa-user-graduate"></i> Student Registration
+                    </h2>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="studentName">Full Name *</label>
+                            <input type="text" id="studentName" placeholder="Enter your full name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="studentClass">Class *</label>
+                            <select id="studentClass" required>
+                                <option value="">Select Class</option>
+                                <option value="9">Class 9</option>
+                                <option value="10">Class 10</option>
+                                <option value="8">Class 8</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="rollNumber">Roll Number *</label>
+                            <input type="text" id="rollNumber" placeholder="Enter roll number" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="mobileNumber">Mobile Number *</label>
+                            <input type="tel" id="mobileNumber" placeholder="Enter 10-digit mobile" required>
+                        </div>
+                    </div>
+                    
+                    <!-- Test ID Field -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="testId">Test ID *</label>
+                            <input type="text" id="testId" placeholder="Enter 3-digit Test ID (e.g., 001)" required maxlength="3" pattern="[0-9]{3}">
+                        </div>
+                        <div class="form-group">
+                            <label>Test Date *</label>
+                            <div class="date-selection">
+                                <div class="date-group">
+                                    <label for="testDay">Day</label>
+                                    <input type="number" id="testDay" placeholder="DD" min="1" max="31" required>
+                                </div>
+                                <div class="date-group">
+                                    <label for="testMonth">Month</label>
+                                    <select id="testMonth" required>
+                                        <option value="">Select Month</option>
+                                        <option value="01">January</option>
+                                        <option value="02">February</option>
+                                        <option value="03">March</option>
+                                        <option value="04">April</option>
+                                        <option value="05">May</option>
+                                        <option value="06">June</option>
+                                        <option value="07">July</option>
+                                        <option value="08">August</option>
+                                        <option value="09">September</option>
+                                        <option value="10">October</option>
+                                        <option value="11">November</option>
+                                        <option value="12">December</option>
+                                    </select>
+                                </div>
+                                <div class="date-group">
+                                    <label for="testYear">Year</label>
+                                    <select id="testYear" required>
+                                        <option value="">Select Year</option>
+                                        <option value="2026">2026</option>
+                                        <option value="2027">2027</option>
+                                        <option value="2028">2028</option>
+                                        <option value="2029">2029</option>
+                                        <option value="2030">2030</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 30px;">
+                        <button class="action-btn start-btn" id="startTestBtn">
+                            <i class="fas fa-play-circle"></i> Start History Test
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Test Section -->
+                <div class="test-section" id="testSection">
+                    <div class="timer-section">
+                        <div style="font-size: 18px;">
+                            <i class="fas fa-clock"></i> Time Remaining:
+                        </div>
+                        <div class="timer" id="timer">40:00</div>
+                    </div>
+                    
+                    <div class="student-info-bar" style="padding: 15px 25px; background: #f0f7ff;" id="studentInfoBar">
+                        <!-- Student info will appear here -->
+                    </div>
+                    
+                    <div class="questions-container" id="questionsContainer">
+                        <!-- Questions will appear here -->
+                    </div>
+                    
+                    <div style="text-align: center; padding: 25px; background: #f5f7fa;">
+                        <button class="action-btn submit-btn" id="submitTestBtn">
+                            <i class="fas fa-paper-plane"></i> Submit Test
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Confirmation Section -->
+                <div class="confirmation-section" id="confirmationSection">
+                    <div class="confirmation-box">
+                        <div class="confirmation-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <h2 class="confirmation-title">✅ Test Submitted Successfully!</h2>
+                        
+                        <div class="confirmation-message">
+                            Your test has been submitted successfully to your teacher.<br>
+                            Your teacher will check your answers and send your score to you via WhatsApp.<br>
+                            Please wait for your results from your teacher.
+                        </div>
+                        
+                        <div class="teacher-contact-box">
+                            <div class="teacher-contact-title">Your Results Will Be Sent By:</div>
+                            <div class="contact-detail">
+                                <span class="contact-label">Teacher:</span> Md Seraj Ahmad (TGT Math Teacher ISLAMIA +2 HIGH SCHOOL SIMRI BAKHTIYARPUR SAHARSA)
+                            </div>
+                            <div class="contact-detail">
+                                <span class="contact-label">Contact:</span> 9576739852
+                            </div>
+                            <div class="contact-detail">
+                                <span class="contact-label">Email:</span> seraj52.sab@gmail.com
+                            </div>
+                            <div class="contact-detail" style="margin-top: 15px; font-style: italic; color: #666;">
+                                <span class="contact-label">Note:</span> For any queries, contact your teacher directly.
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 30px;">
+                            <button class="action-btn" onclick="location.reload()" style="background: linear-gradient(to right, #8A2387, #F27121);">
+                                <i class="fas fa-redo"></i> 🔁 Take Another Test
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ========== TEACHER SECTION ========== -->
+            <div class="teacher-section" id="teacherSection">
+                <!-- Teacher Login -->
+                <div class="login-box" id="teacherLogin">
+                    <h2 class="login-title">
+                        <i class="fas fa-lock"></i> Teacher Login
+                    </h2>
+                    <div id="loginMessage" class="message"></div>
+                    
+                    <div class="form-group">
+                        <label for="username"><i class="fas fa-user"></i> Username</label>
+                        <input type="text" id="username" placeholder="Enter username" autocomplete="off">
+                    </div>
+                    
+                    <div class="form-group password-wrapper">
+                        <label for="password"><i class="fas fa-key"></i> Password</label>
+                        <input type="password" id="password" placeholder="Enter password" autocomplete="off">
+                        <span class="toggle-password" id="togglePassword">
+                            <i class="fas fa-eye"></i>
+                        </span>
+                    </div>
+                    
+                    <button class="action-btn" id="teacherLoginBtn" style="width: 100%; margin-top: 20px;">
+                        <i class="fas fa-sign-in-alt"></i> Login to Dashboard
+                    </button>
+                </div>
+                
+                <!-- Teacher Dashboard -->
+                <div class="teacher-dashboard" id="teacherDashboard">
+                    <!-- Filter Section -->
+                    <div class="filter-section">
+                        <h3 style="color: var(--primary); margin-bottom: 15px;">
+                            <i class="fas fa-filter"></i> Filter Results
+                        </h3>
+                        <div class="filter-row">
+                            <div class="filter-group">
+                                <label for="filterDate">Date</label>
+                                <select id="filterDate" class="form-control">
+                                    <option value="all">All Dates</option>
+                                    <option value="today">Today</option>
+                                    <option value="thisWeek">This Week</option>
+                                    <option value="thisMonth">This Month</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="filterClass">Class</label>
+                                <select id="filterClass" class="form-control">
+                                    <option value="all">All Classes</option>
+                                    <option value="9">Class 9</option>
+                                    <option value="10">Class 10</option>
+                                    <option value="8">Class 8</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="filterTestId">Test ID</label>
+                                <input type="text" id="filterTestId" placeholder="Enter Test ID" class="form-control">
+                            </div>
+                            <div class="filter-group">
+                                <label for="filterName">Name</label>
+                                <input type="text" id="filterName" placeholder="Enter Name" class="form-control">
+                            </div>
+                            <div>
+                                <button class="filter-btn" onclick="applyFilters()">
+                                    <i class="fas fa-search"></i> Apply Filters
+                                </button>
+                                <button class="filter-btn" onclick="resetFilters()" style="background: var(--warning); margin-left: 10px;">
+                                    <i class="fas fa-redo"></i> Reset
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h3>Total Students</h3>
+                            <div class="stat-value" id="totalStudents">0</div>
+                            <p>Completed Tests</p>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <h3>Average Score</h3>
+                            <div class="stat-value" id="averageScore">0%</div>
+                            <p>Performance</p>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <h3>Today's Tests</h3>
+                            <div class="stat-value" id="todaysTests">0</div>
+                            <p>Submitted Today</p>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <h3>Top Score</h3>
+                            <div class="stat-value" id="topScore">0/58</div>
+                            <p>Highest Score</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Manual Entry -->
+                    <div class="manual-entry">
+                        <h3 style="color: #e65100; margin-bottom: 15px;">
+                            <i class="fas fa-plus-circle"></i> Manual Student Entry
+                        </h3>
+                        <div class="manual-grid">
+                            <input type="text" id="manualName" placeholder="Student Name" style="padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                            <input type="text" id="manualRoll" placeholder="Roll Number" style="padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                            <input type="text" id="manualMobile" placeholder="Mobile Number" style="padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                            <input type="text" id="manualTestId" placeholder="Test ID" style="padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                            <input type="number" id="manualScore" placeholder="Score (0-58)" min="0" max="58" style="padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                        </div>
+                        <div class="manual-grid">
+                            <input type="number" id="manualDay" placeholder="Day" min="1" max="31" style="padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                            <select id="manualMonth" style="padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                                <option value="">Select Month</option>
+                                <option value="01">January</option>
+                                <option value="02">February</option>
+                                <option value="03">March</option>
+                                <option value="04">April</option>
+                                <option value="05">May</option>
+                                <option value="06">June</option>
+                                <option value="07">July</option>
+                                <option value="08">August</option>
+                                <option value="09">September</option>
+                                <option value="10">October</option>
+                                <option value="11">November</option>
+                                <option value="12">December</option>
+                            </select>
+                            <select id="manualYear" style="padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                                <option value="">Select Year</option>
+                                <option value="2026">2026</option>
+                                <option value="2027">2027</option>
+                                <option value="2028">2028</option>
+                                <option value="2029">2029</option>
+                                <option value="2030">2030</option>
+                            </select>
+                        </div>
+                        <button onclick="addManualEntry()" style="background: #ff9800; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-top: 10px;">
+                            <i class="fas fa-plus"></i> Add Student Record
+                        </button>
+                    </div>
+                    
+                    <!-- Controls -->
+                    <div style="display: flex; gap: 15px; margin: 20px 0; flex-wrap: wrap;">
+                        <button class="action-btn" onclick="refreshResults()" style="background: var(--primary);">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                        <button class="action-btn" onclick="sendAllWhatsApp()" style="background: #25D366;">
+                            <i class="fab fa-whatsapp"></i> Send All
+                        </button>
+                        <button class="action-btn" onclick="exportToExcel()" style="background: var(--success);">
+                            <i class="fas fa-file-excel"></i> Export Excel
+                        </button>
+                        <button class="action-btn" onclick="logoutTeacher()" style="background: var(--danger);">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                    
+                    <div id="dashboardMessage" class="message"></div>
+                    
+                    <!-- Results Table -->
+                    <div style="overflow-x: auto;">
+                        <table class="results-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Test ID</th>
+                                    <th>Student Name</th>
+                                    <th>Class</th>
+                                    <th>Roll No</th>
+                                    <th>Mobile</th>
+                                    <th>Date</th>
+                                    <th>Score</th>
+                                    <th>%</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="resultsBody">
+                                <tr>
+                                    <td colspan="10" style="text-align: center; padding: 40px; color: #666;">
+                                        <i class="fas fa-database" style="font-size: 40px; color: #ddd; margin-bottom: 15px;"></i>
+                                        <h3>No Test Results Yet</h3>
+                                        <p>Students haven't submitted any tests</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== FIREBASE CONFIGURATION ==========
+        const firebaseConfig = {
+            apiKey: "AIzaSyBEK0poHu8M-RTG6e2eaMb0g58uvY32VX4",
+            authDomain: "history-test-52a70.firebaseapp.com",
+            databaseURL: "https://history-test-52a70-default-rtdb.firebaseio.com",
+            projectId: "history-test-52a70",
+            storageBucket: "history-test-52a70.firebasestorage.app",
+            messagingSenderId: "909352882970",
+            appId: "1:904458601300:web:9c387ff0d4226ad2b47ec1"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // ========== GLOBAL VARIABLES ==========
+        let currentMode = 'student';
+        let timeLeft = 2400; // 40 minutes (40 * 60)
+        let timerInterval;
+        let userAnswers = [];
+        let studentData = null;
+        let isTeacherLoggedIn = false;
+        let allResults = [];
+
+        // ========== QUESTIONS DATA ==========
+        const questions = [
+            {
+                question: "When soldiers as a group disobey their officers in the army then it is called a",
+                options: ["(a) Cartridge", "(b) Sepoy", "(c) Mutiny", "(d) Barracks"],
+                correct: 2,
+                correctAnswer: "C"
+            },
+            {
+                question: "Name the son of Begum Hazart Mahal from Lucknow",
+                options: ["(a) Birjis Qadr", "(b) Nana Saheb", "(c) Kunwar Singh", "(d) Baji Rao"],
+                correct: 0,
+                correctAnswer: "A"
+            },
+            {
+                question: "Who was the Indian rulers under the Doctrine of Lapse introduced by Lord Dalhousie?",
+                options: ["(a) They are not allowed to go out of their states.", "(b) They could not have relations with foreign powers.", "(c) They are not allowed to adopt an heir to the throne.", "(d) could not keep an army."],
+                correct: 2,
+                correctAnswer: "C"
+            },
+            {
+                question: "Among the following Residents of British India, who was forced to take refuge in a residency and killed by the forces of Begum Hazrat Mahal?",
+                options: ["(a) John Nicholson", "(b) Sir Henry Lawrence", "(c) John Lawrence", "(d) Henry Havelock"],
+                correct: 1,
+                correctAnswer: "B"
+            },
+            {
+                question: "Bakht Khan was a soldier from",
+                options: ["(a) Meerut", "(b) Agra", "(c) Bareily", "(d) Delhi"],
+                correct: 2,
+                correctAnswer: "C"
+            },
+            {
+                question: "What did the East India Company do from the coins minted by the Company?",
+                options: ["(a) The name of the Mughal emperor was removed from the coins.", "(b) The name India was removed from the coins", "(c) The name of the Governor general was removed from the coins", "(d) The name of the British King was removed from the coins"],
+                correct: 0,
+                correctAnswer: "A"
+            },
+            {
+                question: "In what way did the Christian missionaries help the British East India Company? From the statements given below, choose the one that is not TRUE with respect to the missionaries.",
+                options: ["(a) The Christian missionaries functioned freely and even owned land and property.", "(b) The Christian missionaries did not encourage education of women.", "(c) An Indian converted to Christianity could inherit the property of ancestors", "(d) The Christian missionaries converted the people as Christians"],
+                correct: 1,
+                correctAnswer: "B"
+            },
+            {
+                question: "Who wrote the book Majhe Pravas?",
+                options: ["(a) Lalu Bakshi", "(b) Bayjabai Shinde", "(c) Vishnubhatt Godse", "(d) Moropant Tambe"],
+                correct: 2,
+                correctAnswer: "C"
+            },
+            {
+                question: "When was Gwalior recaptured by British?",
+                options: ["(a) 1863", "(b) 1842", "(c) 1825", "(d) 1858"],
+                correct: 3,
+                correctAnswer: "D"
+            },
+            {
+                question: "How many sepoys were dismissed from service and sentenced to ten years in jail on 9 May, 1857?",
+                options: ["(a) Eighty", "(b) Eighty-five", "(c) Ninety", "(d) Ninety-five"],
+                correct: 1,
+                correctAnswer: "B"
+            },
+            {
+                question: "Name the ruler of Kanpur who called himself Peshwa?",
+                options: ["(a) Nana Saheb", "(b) Balaji Rao I", "(c) Baji Rao II", "(d) Bahadur Shah Zafar"],
+                correct: 0,
+                correctAnswer: "A"
+            },
+            {
+                question: "Which incidence of Indian history is called as the first war of Indian Independence?",
+                options: ["(a) First war of Mughal independence", "(b) First war of Indian independence", "(c) First war of British independence", "(d) None of these"],
+                correct: 1,
+                correctAnswer: "B"
+            },
+            {
+                question: "Who was Nana Saheb?",
+                options: ["(a) Son of Peshwa Baji Rao II", "(b) Son of Rani Lakshmi Bai", "(c) Son of Nawab Wajid Ali Shah", "(d) None of these"],
+                correct: 0,
+                correctAnswer: "A"
+            },
+            {
+                question: "Who was the leaders of the revolt who actively took part in it?",
+                options: ["(a) Nana Sahib", "(b) Tantiya Tope", "(c) Rani Lakshmibai", "(d) All of these"],
+                correct: 3,
+                correctAnswer: "D"
+            },
+            {
+                question: "Name the Indian soldier who tried to rebel against the British at Barrackpore, but was arrested and hanged to death on 8th April 1857.",
+                options: ["(a) Nana Saheb", "(b) Bahadur Shah Zafar", "(c) Tantia Tope", "(d) Mangal Pandey"],
+                correct: 3,
+                correctAnswer: "D"
+            },
+            {
+                question: "Subsidiary Alliance was imposed on Awadh in",
+                options: ["(a) 1800", "(b) 1801", "(c) 1810", "(d) 1815"],
+                correct: 1,
+                correctAnswer: "B"
+            },
+            {
+                question: "During the mid 18th century, the British had placed inside the Court of many Nawabs.",
+                options: ["(a) Residents", "(b) Spy", "(c) Advisors", "(d) Ministers"],
+                correct: 0,
+                correctAnswer: "A"
+            },
+            {
+                question: "Who helped Colin Campbell to rescue the British holed up in the residency of Lucknow?",
+                options: ["(a) Kunwar Singh", "(b) Nana Saheb", "(c) Bahadur Shah Zafar", "(d) Gurkha regiment"],
+                correct: 3,
+                correctAnswer: "D"
+            },
+            {
+                question: "Who led the revolt in Kanpur?",
+                options: ["(a) Begum Hazrat Mahal", "(b) Nana Saheb", "(c) Mangal Pandey", "(d) Bahadur Shah Zafar"],
+                correct: 1,
+                correctAnswer: "B"
+            },
+            {
+                question: "Sepoys of British empire were severely punished in 1824 after they refused to go to",
+                options: ["(a) Burma", "(b) England", "(c) Africa", "(d) America"],
+                correct: 0,
+                correctAnswer: "A"
+            },
+            {
+                question: "The revolt of was the biggest armed resistance to colonialism during the 19th century.",
+                options: ["(a) 1859", "(b) 1857", "(c) 1860", "(d) 1861"],
+                correct: 1,
+                correctAnswer: "B"
+            },
+            {
+                question: "was the General of Nana Saheb.",
+                options: ["(a) Baji Rao II", "(b) Mangal Pandey", "(c) Tantia Tope", "(d) Begum Hazrat Mahal"],
+                correct: 2,
+                correctAnswer: "C"
+            },
+            {
+                question: "The greased cartridges given to the Indian soldiers was made of what?",
+                options: ["(a) Fat of the hen", "(b) Fat of the dog", "(c) Fat of the goat and the sheep", "(d) Fat of cow and pig"],
+                correct: 3,
+                correctAnswer: "D"
+            },
+            {
+                question: "When was Kanpur captured by Nana Saheb?",
+                options: ["(a) 1890", "(b) 1832", "(c) 1857", "(d) 1846"],
+                correct: 2,
+                correctAnswer: "C"
+            },
+            {
+                question: "Bahadur Shah Zafar passed away in",
+                options: ["(a) 1862", "(b) 1859", "(c) 1858", "(d) 1865"],
+                correct: 0,
+                correctAnswer: "A"
+            },
+            {
+                question: "Which one of the following best describes a Resident with respect to British India?",
+                options: ["(a) An official who administers oath to the soldiers.", "(b) A local money lender collecting revenue", "(c) A senior British Government administrative official positioned in a local place and controlling the happenings of the kingdom.", "(d) A local landlord to keep a check on the land revenue"],
+                correct: 2,
+                correctAnswer: "C"
+            },
+            {
+                question: "Name the Governor General who declared that Awadh was being misgoverned and British rule was needed to ensure proper administration.",
+                options: ["(a) Lord Ripon", "(b) William Bentick", "(c) Lord Dalhousie", "(d) Lord Mountbatten"],
+                correct: 2,
+                correctAnswer: "C"
+            },
+            {
+                question: "on the West coast was one of the important sources of trade from Indian Ocean in the early 17th century.",
+                options: ["(a) Bombay", "(b) Surat", "(c) Kozhikode", "(d) Kandla"],
+                correct: 1,
+                correctAnswer: "B"
+            },
+            {
+                question: "Which type of cloth considers Chintz, cossaes, khassa, bandanna?",
+                options: ["(a) Silk cloth", "(b) Jute cloth", "(c) Cotton coloured cloth", "(d) Printed cotton cloth"],
+                correct: 3,
+                correctAnswer: "D"
+            },
+            {
+                question: "Why was the Indian textiles popular?",
+                options: ["(a) By its fine quality", "(b) By its cheap price", "(c) By its fine quality and exquisite craftsmanship", "(d) By its exquisite craftsmanship"],
+                correct: 2,
+                correctAnswer: "C"
+            },
+            {
+                question: "Before 1750, was the largest producer of cotton textiles in the world.",
+                options: ["(a) India", "(b) Britain", "(c) Burma", "(d) China"],
+                correct: 0,
+                correctAnswer: "A"
+            },
+            {
+                question: "The Europeans started using the term Chintz, derived from the Hindi word Chhint. What is the meaning of Chhint?",
+                options: ["(a) A weaver", "(b) A cloth made of silk", "(c) A cloth with small and colourful flowery designs.", "(d) An order ready to be shipped to Britain"],
+                correct: 2,
+                correctAnswer: "C"
+            },
+            {
+                question: "was a major centre of weaving in 18th century Madhya Pradesh.",
+                options: ["(a) Bhopal", "(b) Burhanpur", "(c) Nimach", "(d) Gwaliar"],
+                correct: 1,
+                correctAnswer: "B"
+            },
+            {
+                question: "Who are Agaria?",
+                options: ["(a) Person carrying Cotton", "(b) Person carrying wood", "(c) Person carrying iron ore", "(d) None of these"],
+                correct: 2,
+                correctAnswer: "C"
+            },
+            {
+                question: "Printed cotton textiles were known as in England.",
+                options: ["(a) Chintz", "(b) Odhni", "(c) Bandhana", "(d) Muslin"],
+                correct: 0,
+                correctAnswer: "A"
+            },
+            {
+                question: "was a major centre of silk production as Company had started trading in India.",
+                options: ["(a) Benaras", "(b) Sangner", "(c) Madura", "(d) Ceylon"],
+                correct: 0,
+                correctAnswer: "A"
+            },
+            {
+                question: "Tipu sultan's sword is made up of which metal?",
+                options: ["(a) Wood", "(b) Wootz", "(c) Glass", "(d) None of these"],
+                correct: 1,
+                correctAnswer: "B"
+            },
+            {
+                question: "weavers were based in North India.",
+                options: ["(a) Tanti", "(b) Momin", "(c) Devang", "(d) Harijan"],
+                correct: 1,
+                correctAnswer: "B"
+            },
+            {
+                question: "Name the person who invented Spinning Jenny?",
+                options: ["(a) Andrew Kay", "(b) Thomas Kay", "(c) James Kay", "(d) John Kaye"],
+                correct: 3,
+                correctAnswer: "D"
+            },
+            {
+                question: "weavers belonged to South India.",
+                options: ["(a) Julaha", "(b) Momin", "(c) Kaikollars", "(d) Tanti"],
+                correct: 2,
+                correctAnswer: "C"
+            },
+            {
+                question: "Which country from 1850's came to be known as 'workshop of the world'?",
+                options: ["(a) England", "(b) India", "(c) Japan", "(d) Africa"],
+                correct: 0,
+                correctAnswer: "A"
+            },
+            {
+                question: "It is believed that the word calico is derived from the name of a particular place in Kerala. Identify the place.",
+                options: ["(a) Calicut", "(b) Cochin", "(c) Chittur", "(d) Cannanore"],
+                correct: 0,
+                correctAnswer: "A"
+            },
+            {
+                question: "Specialized block prints used by weavers was known as",
+                options: ["(a) Tanti", "(b) Chhipigars", "(c) Rangrez", "(d) Solvyns"],
+                correct: 1,
+                correctAnswer: "B"
+            },
+            {
+                question: "Who invented the spinning jenny?",
+                options: ["(a) Richard Ark Wright", "(b) James Hargreaves", "(c) James Thomas", "(d) None of these"],
+                correct: 1,
+                correctAnswer: "B"
+            },
+            {
+                question: "In Western India, emerged as one of the important sources of weaving during the late 19th century.",
+                options: ["(a) Sholapur", "(b) Madurai", "(c) Bombay", "(d) Kolhapur"],
+                correct: 0,
+                correctAnswer: "A"
+            },
+            {
+                question: "Name the machine that increased the productivity of the traditional spindles in textile industry",
+                options: ["(a) Spinning engine", "(b) Flying shuttle", "(c) Steam engine", "(d) Spinning Jenny"],
+                correct: 3,
+                correctAnswer: "D"
+            },
+            {
+                question: "As their work dried up, few weavers went on to work in plantations of",
+                options: ["(a) Australia", "(b) Japan", "(c) America", "(d) Europe"],
+                correct: 2,
+                correctAnswer: "C"
+            },
+            {
+                question: "Which of the following was woven in Surat, Ahmedabad and Patan and valued in Indonesia?",
+                options: ["(a) Patola", "(b) Muslin", "(c) Calico", "(d) Jamdani"],
+                correct: 0,
+                correctAnswer: "A"
+            },
+            {
+                question: "Name the important weavers of Northern India from the following list",
+                options: ["(a) Sale", "(b) Devangs", "(c) Julahas", "(d) Kaikollar"],
+                correct: 2,
+                correctAnswer: "C"
+            },
+            {
+                question: "The cheap textiles imported from gave stiff competition to Indian textiles.",
+                options: ["(a) Britain", "(b) China", "(c) Ceylon", "(d) Africa"],
+                correct: 0,
+                correctAnswer: "A"
+            },
+            {
+                question: "Which one of the following does Muslin refer to?",
+                options: ["(a) A type of coffee", "(b) A fine cotton fabric", "(c) A piece of metal", "(d) A type of cultivation"],
+                correct: 1,
+                correctAnswer: "B"
+            },
+            {
+                question: "saw its first cotton mill in 1861.",
+                options: ["(a) Delhi", "(b) Cochin", "(c) Ahmedabad", "(d) Madras"],
+                correct: 2,
+                correctAnswer: "C"
+            },
+            {
+                question: "A few statements pertaining to the weavers of India are given below. Identify the one that is not True with respect to the weavers.",
+                options: ["(a) Weavers often belonged to the communities that specialized in weaving.", "(b) Weaving provided livelihood for many Indians", "(c) The tanti weavers, julahas are some of the important weavers.", "(d) Weaving skills were not passed on from one generation to another"],
+                correct: 3,
+                correctAnswer: "D"
+            },
+            {
+                question: "Kanpur had its first cotton mill in",
+                options: ["(a) 1862", "(b) 1865", "(c) 1861", "(d) 1860"],
+                correct: 2,
+                correctAnswer: "C"
+            },
+            {
+                question: "cloth had a large market in Europe.",
+                options: ["(a) Chintz", "(b) Patola", "(c) Jamdani", "(d) None of these"],
+                correct: 0,
+                correctAnswer: "A"
+            },
+            {
+                question: "TISCO expanded steel production during the",
+                options: ["(a) First World War", "(b) Second World War", "(c) Third World War", "(d) None of these"],
+                correct: 0,
+                correctAnswer: "A"
+            },
+            {
+                question: "Michael Faraday spent four years in studying",
+                options: ["(a) the property of Indian steel", "(b) the ancient Indian culture", "(c) the properties of Indian Wootz", "(d) none of these"],
+                correct: 2,
+                correctAnswer: "C"
+            },
+            {
+                question: "Apart from the English, who were the other traders who benefitted and traded the Indian textiles?",
+                options: ["(a) Dutch and French", "(b) Greek and Chinese", "(c) Chinese", "(d) West Indians"],
+                correct: 0,
+                correctAnswer: "A"
+            }
+        ];
+
+        // ========== INITIALIZE PAGE ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("Page loaded - Initializing...");
+            
+            // Mode buttons
+            document.getElementById('studentModeBtn').addEventListener('click', () => switchMode('student'));
+            document.getElementById('teacherModeBtn').addEventListener('click', () => switchMode('teacher'));
+            
+            // Student buttons
+            document.getElementById('startTestBtn').addEventListener('click', startTest);
+            document.getElementById('submitTestBtn').addEventListener('click', submitTest);
+            
+            // Teacher buttons
+            document.getElementById('teacherLoginBtn').addEventListener('click', loginTeacher);
+            
+            // Toggle password visibility
+            document.getElementById('togglePassword').addEventListener('click', function() {
+                const passwordInput = document.getElementById('password');
+                const icon = this.querySelector('i');
+                if (passwordInput.type === 'password') {
+                    passwordInput.type = 'text';
+                    icon.className = 'fas fa-eye-slash';
+                } else {
+                    passwordInput.type = 'password';
+                    icon.className = 'fas fa-eye';
+                }
+            });
+            
+            // Check if teacher was already logged in
+            if (localStorage.getItem('teacherLoggedIn') === 'true') {
+                isTeacherLoggedIn = true;
+                document.getElementById('teacherLogin').style.display = 'none';
+                document.getElementById('teacherDashboard').style.display = 'block';
+                loadResults();
+            }
+            
+            console.log("Event listeners set up successfully");
+        });
+
+        // ========== MODE SWITCHING ==========
+        function switchMode(mode) {
+            console.log(`Switching to ${mode} mode`);
+            currentMode = mode;
+            
+            // Update active button
+            document.getElementById('studentModeBtn').classList.toggle('active', mode === 'student');
+            document.getElementById('teacherModeBtn').classList.toggle('active', mode === 'teacher');
+            
+            // Show/hide sections
+            document.getElementById('studentSection').classList.toggle('active', mode === 'student');
+            document.getElementById('teacherSection').classList.toggle('active', mode === 'teacher');
+            
+            // Reset student section to form
+            if (mode === 'student') {
+                document.getElementById('studentForm').style.display = 'block';
+                document.getElementById('testSection').style.display = 'none';
+                document.getElementById('confirmationSection').style.display = 'none';
+            }
+        }
+
+        // ========== STUDENT FUNCTIONS ==========
+        function startTest() {
+            console.log("Start Test button clicked");
+            
+            const name = document.getElementById('studentName').value.trim();
+            const studentClass = document.getElementById('studentClass').value;
+            const rollNumber = document.getElementById('rollNumber').value.trim();
+            const mobile = document.getElementById('mobileNumber').value.trim();
+            const testId = document.getElementById('testId').value.trim();
+            const day = document.getElementById('testDay').value.trim();
+            const month = document.getElementById('testMonth').value;
+            const year = document.getElementById('testYear').value;
+            
+            console.log("Form data:", { name, studentClass, rollNumber, mobile, testId, day, month, year });
+            
+            // Validation
+            if (!name || !studentClass || !rollNumber || !mobile || !testId || !day || !month || !year) {
+                alert('Please fill all required fields!');
+                return;
+            }
+            
+            if (mobile.length !== 10 || !/^\d+$/.test(mobile)) {
+                alert('Please enter a valid 10-digit mobile number!');
+                return;
+            }
+            
+            if (testId.length !== 3 || !/^\d{3}$/.test(testId)) {
+                alert('Please enter a valid 3-digit Test ID!');
+                return;
+            }
+            
+            if (day < 1 || day > 31) {
+                alert('Please enter a valid day (1-31)!');
+                return;
+            }
+            
+            const formattedDay = day.padStart(2, '0');
+            const testDate = `${formattedDay}/${month}/${year}`;
+            
+            // Save student data
+            studentData = {
+                name: name,
+                class: studentClass,
+                rollNumber: rollNumber,
+                mobile: mobile,
+                testId: testId,
+                testDate: testDate,
+                timestamp: new Date().toISOString(),
+                uniqueId: 'TEST_' + Date.now()
+            };
+            
+            console.log("Student data saved:", studentData);
+            
+            // Switch to test section
+            document.getElementById('studentForm').style.display = 'none';
+            document.getElementById('testSection').style.display = 'block';
+            
+            // Display student info
+            document.getElementById('studentInfoBar').innerHTML = `
+                <div style="display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between;">
+                    <div><strong>Name:</strong> ${name}</div>
+                    <div><strong>Class:</strong> ${studentClass}</div>
+                    <div><strong>Roll No:</strong> ${rollNumber}</div>
+                    <div><strong>Test ID:</strong> ${testId}</div>
+                    <div><strong>Test Date:</strong> ${testDate}</div>
+                </div>
+            `;
+            
+            // Render questions
+            renderQuestions();
+            
+            // Start timer
+            startTimer();
+            
+            console.log("Test started successfully");
+        }
+
+        function renderQuestions() {
+            console.log("Rendering questions...");
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+            
+            questions.forEach((q, index) => {
+                const div = document.createElement('div');
+                div.className = 'question';
+                div.innerHTML = `
+                    <div class="question-text">
+                        <span style="color: var(--primary); font-weight: 800;">Q${index + 1}:</span> ${q.question}
+                    </div>
+                    <div class="options">
+                        ${q.options.map((opt, optIndex) => `
+                            <div class="option" data-q="${index}" data-opt="${optIndex}">
+                                ${opt}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+            
+            // Add click events to options
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const qIndex = parseInt(this.getAttribute('data-q'));
+                    const optIndex = parseInt(this.getAttribute('data-opt'));
+                    
+                    // Remove selected class from other options in this question
+                    document.querySelectorAll(`.option[data-q="${qIndex}"]`).forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // Add selected class to clicked option
+                    this.classList.add('selected');
+                    
+                    // Store answer
+                    userAnswers[qIndex] = optIndex;
+                    console.log(`Q${qIndex+1}: Answer selected - ${optIndex}`);
+                });
+            });
+            
+            console.log("Questions rendered successfully");
+        }
+
+        function startTimer() {
+            console.log("Starting timer...");
+            updateTimer();
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimer();
+                if (timeLeft <= 0) {
+                    console.log("Time's up! Auto-submitting...");
+                    submitTest();
+                }
+            }, 1000);
+        }
+
+        function updateTimer() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('timer').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (timeLeft < 300) { // Less than 5 minutes
+                document.getElementById('timer').style.color = '#ff0000';
+            } else if (timeLeft < 600) { // Less than 10 minutes
+                document.getElementById('timer').style.color = '#ff9900';
+            }
+        }
+
+        async function submitTest() {
+            console.log("Submit Test button clicked");
+            
+            clearInterval(timerInterval);
+            
+            // Calculate score
+            let score = 0;
+            const incorrectQuestions = [];
+            
+            questions.forEach((q, index) => {
+                if (userAnswers[index] === q.correct) {
+                    score++;
+                } else if (userAnswers[index] !== undefined) {
+                    incorrectQuestions.push({
+                        questionNumber: index + 1,
+                        question: q.question,
+                        studentAnswer: q.options[userAnswers[index]],
+                        correctAnswer: q.options[q.correct]
+                    });
+                } else {
+                    // Question not attempted
+                    incorrectQuestions.push({
+                        questionNumber: index + 1,
+                        question: q.question,
+                        studentAnswer: "Not Attempted",
+                        correctAnswer: q.options[q.correct]
+                    });
+                }
+            });
+            
+            const percentage = ((score / questions.length) * 100).toFixed(2);
+            
+            console.log(`Score: ${score}/${questions.length}, Percentage: ${percentage}%`);
+            
+            // Complete student data
+            studentData.score = score;
+            studentData.percentage = percentage;
+            studentData.testCompleted = new Date().toISOString();
+            studentData.submitDate = new Date().toLocaleDateString();
+            studentData.incorrectQuestions = incorrectQuestions.length;
+            studentData.answers = userAnswers;
+            
+            // Save to Firebase
+            await saveToFirebase(studentData);
+            
+            // Show confirmation
+            document.getElementById('testSection').style.display = 'none';
+            document.getElementById('confirmationSection').style.display = 'block';
+            
+            console.log("Test submitted successfully");
+        }
+
+        async function saveToFirebase(data) {
+            try {
+                console.log("Saving to Firebase...");
+                
+                // Generate unique ID for the test result
+                const uniqueId = 'test_' + Date.now();
+                
+                // Save to Firebase Realtime Database
+                await database.ref('historyTestResults/' + uniqueId).set({
+                    name: data.name,
+                    class: data.class,
+                    rollNumber: data.rollNumber,
+                    mobile: data.mobile,
+                    testId: data.testId,
+                    testDate: data.testDate,
+                    score: data.score,
+                    percentage: data.percentage,
+                    timestamp: new Date().toISOString(),
+                    testCompleted: data.testCompleted,
+                    submitDate: data.submitDate,
+                    incorrectQuestions: data.incorrectQuestions,
+                    uniqueId: uniqueId
+                });
+                
+                console.log('Data saved to Firebase Realtime Database:', uniqueId);
+                return true;
+            } catch (error) {
+                console.error('Error saving to Firebase:', error);
+                // Fallback to localStorage if Firebase fails
+                saveToLocalStorage(data);
+                return false;
+            }
+        }
+
+        function saveToLocalStorage(data) {
+            // Get existing data
+            let existing = localStorage.getItem('historyTestResults');
+            let allResults = existing ? JSON.parse(existing) : [];
+            
+            // Add new result
+            allResults.push(data);
+            
+            // Save back
+            localStorage.setItem('historyTestResults', JSON.stringify(allResults));
+            console.log('Data saved to localStorage as backup');
+        }
+
+        // ========== TEACHER FUNCTIONS ==========
+        function loginTeacher() {
+            console.log("Teacher login button clicked");
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const messageDiv = document.getElementById('loginMessage');
+            
+            console.log("Login attempt:", { username, password });
+            
+            // Clear the input fields after reading
+            const savedUsername = username;
+            const savedPassword = password;
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            
+            if (savedUsername === 'teacher' && savedPassword === '1234') {
+                isTeacherLoggedIn = true;
+                localStorage.setItem('teacherLoggedIn', 'true');
+                
+                // Show dashboard
+                document.getElementById('teacherLogin').style.display = 'none';
+                document.getElementById('teacherDashboard').style.display = 'block';
+                
+                // Load results
+                loadResults();
+                
+                showMessage('Login successful!', 'success');
+                console.log("Teacher login successful");
+            } else {
+                showMessage('Invalid username or password! Use: teacher / 1234', 'error');
+                console.log("Teacher login failed");
+            }
+            
+            function showMessage(text, type) {
+                messageDiv.textContent = text;
+                messageDiv.className = `message ${type}`;
+                messageDiv.style.display = 'block';
+                setTimeout(() => messageDiv.style.display = 'none', 3000);
+            }
+        }
+
+        function logoutTeacher() {
+            console.log("Logging out teacher...");
+            isTeacherLoggedIn = false;
+            localStorage.removeItem('teacherLoggedIn');
+            document.getElementById('teacherDashboard').style.display = 'none';
+            document.getElementById('teacherLogin').style.display = 'block';
+            showDashboardMessage('Logged out successfully!', 'success');
+        }
+
+        async function loadResults() {
+            try {
+                console.log("Loading results from Firebase...");
+                
+                // Try to load from Firebase Realtime Database
+                const snapshot = await database.ref('historyTestResults').once('value');
+                const resultsData = snapshot.val();
+                allResults = [];
+                
+                if (resultsData) {
+                    Object.keys(resultsData).forEach(key => {
+                        allResults.push({
+                            id: key,
+                            ...resultsData[key]
+                        });
+                    });
+                }
+                
+                console.log('Loaded results from Firebase:', allResults.length);
+                updateStats(allResults);
+                displayResults(allResults);
+                
+            } catch (error) {
+                console.error('Error loading from Firebase:', error);
+                // Fallback to localStorage
+                let data = localStorage.getItem('historyTestResults');
+                allResults = data ? JSON.parse(data) : [];
+                updateStats(allResults);
+                displayResults(allResults);
+            }
+        }
+
+        function applyFilters() {
+            const dateFilter = document.getElementById('filterDate').value;
+            const classFilter = document.getElementById('filterClass').value;
+            const testIdFilter = document.getElementById('filterTestId').value.trim();
+            const nameFilter = document.getElementById('filterName').value.trim().toLowerCase();
+            
+            let filteredResults = [...allResults];
+            
+            // Apply date filter
+            if (dateFilter !== 'all') {
+                const today = new Date();
+                filteredResults = filteredResults.filter(result => {
+                    const resultDate = new Date(result.testCompleted || result.timestamp);
+                    
+                    if (dateFilter === 'today') {
+                        return resultDate.toDateString() === today.toDateString();
+                    } else if (dateFilter === 'thisWeek') {
+                        const weekAgo = new Date();
+                        weekAgo.setDate(today.getDate() - 7);
+                        return resultDate >= weekAgo;
+                    } else if (dateFilter === 'thisMonth') {
+                        return resultDate.getMonth() === today.getMonth() && 
+                               resultDate.getFullYear() === today.getFullYear();
+                    }
+                    return true;
+                });
+            }
+            
+            // Apply class filter
+            if (classFilter !== 'all') {
+                filteredResults = filteredResults.filter(result => result.class == classFilter);
+            }
+            
+            // Apply test ID filter
+            if (testIdFilter) {
+                filteredResults = filteredResults.filter(result => 
+                    result.testId && result.testId.toString().includes(testIdFilter)
+                );
+            }
+            
+            // Apply name filter
+            if (nameFilter) {
+                filteredResults = filteredResults.filter(result => 
+                    result.name && result.name.toLowerCase().includes(nameFilter)
+                );
+            }
+            
+            updateStats(filteredResults);
+            displayResults(filteredResults);
+            showDashboardMessage(`Showing ${filteredResults.length} filtered results`, 'success');
+        }
+
+        function resetFilters() {
+            document.getElementById('filterDate').value = 'all';
+            document.getElementById('filterClass').value = 'all';
+            document.getElementById('filterTestId').value = '';
+            document.getElementById('filterName').value = '';
+            
+            updateStats(allResults);
+            displayResults(allResults);
+            showDashboardMessage('Filters reset', 'success');
+        }
+
+        function updateStats(results) {
+            document.getElementById('totalStudents').textContent = results.length;
+            
+            if (results.length > 0) {
+                const totalScore = results.reduce((sum, r) => sum + (r.score || 0), 0);
+                const average = (totalScore / (results.length * questions.length) * 100).toFixed(1);
+                document.getElementById('averageScore').textContent = `${average}%`;
+                
+                const topScore = Math.max(...results.map(r => r.score || 0));
+                document.getElementById('topScore').textContent = `${topScore}/${questions.length}`;
+                
+                const today = new Date().toLocaleDateString();
+                const todayTests = results.filter(r => {
+                    const testDate = new Date(r.testCompleted || r.timestamp).toLocaleDateString();
+                    return testDate === today;
+                });
+                document.getElementById('todaysTests').textContent = todayTests.length;
+            } else {
+                document.getElementById('averageScore').textContent = '0%';
+                document.getElementById('topScore').textContent = `0/${questions.length}`;
+                document.getElementById('todaysTests').textContent = '0';
+            }
+        }
+
+        function displayResults(results) {
+            const tbody = document.getElementById('resultsBody');
+            
+            if (results.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="10" style="text-align: center; padding: 40px; color: #666;">
+                            <i class="fas fa-database" style="font-size: 40px; color: #ddd;"></i>
+                            <h3>No Test Results Yet</h3>
+                            <p>Students haven't submitted any tests</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            // Sort by date (newest first)
+            results.sort((a, b) => {
+                return new Date(b.testCompleted || b.timestamp) - new Date(a.testCompleted || a.timestamp);
+            });
+            
+            let html = '';
+            results.forEach((r, index) => {
+                const date = r.testDate || 
+                    (r.testCompleted ? new Date(r.testCompleted).toLocaleDateString() : 
+                    new Date(r.timestamp).toLocaleDateString());
+                
+                let scoreClass = 'poor';
+                if (r.score >= 46) scoreClass = 'excellent'; // 80% and above
+                else if (r.score >= 35) scoreClass = 'good'; // 60-79%
+                else if (r.score >= 23) scoreClass = 'average'; // 40-59%
+                
+                html += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td><strong>${r.testId || 'N/A'}</strong></td>
+                        <td><strong>${r.name || 'N/A'}</strong></td>
+                        <td>${r.class || '9'}</td>
+                        <td>${r.rollNumber || 'N/A'}</td>
+                        <td>${r.mobile || 'N/A'}</td>
+                        <td>${date}</td>
+                        <td><span class="score-badge ${scoreClass}">${r.score || 0}/${questions.length}</span></td>
+                        <td><strong>${r.percentage || '0'}%</strong></td>
+                        <td>
+                            <button onclick="sendStudentWhatsApp('${r.mobile}', ${r.score}, '${r.name}', '${r.rollNumber}', '${r.percentage}', '${r.testId}')" 
+                                    style="background: #25D366; color: white; border: none; padding: 5px 10px;
+                                    border-radius: 3px; cursor: pointer;">
+                                <i class="fab fa-whatsapp"></i> Send
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            tbody.innerHTML = html;
+        }
+
+        function sendStudentWhatsApp(mobile, score, name, rollNumber, percentage, testId) {
+            if (!mobile || mobile === 'N/A') {
+                showDashboardMessage('No mobile number available', 'error');
+                return;
+            }
+            
+            const message = `📊 History Test Result - Chapter 5 & 6
+            
+Student: ${name}
+Roll No: ${rollNumber}
+Test ID: ${testId}
+Score: ${score}/${questions.length}
+Percentage: ${percentage}%
+
+Your teacher,
+Md Seraj Ahmad (TGT Math Teacher)
+Contact: 9576739852
+Email: seraj52.sab@gmail.com`;
+            
+            const encoded = encodeURIComponent(message);
+            const url = `https://wa.me/91${mobile}?text=${encoded}`;
+            window.open(url, '_blank');
+            showDashboardMessage(`WhatsApp opened for ${name}`, 'success');
+        }
+
+        function sendAllWhatsApp() {
+            const tbody = document.getElementById('resultsBody');
+            const rows = tbody.querySelectorAll('tr');
+            
+            if (rows.length === 0 || (rows.length === 1 && rows[0].querySelector('td[colspan]'))) {
+                showDashboardMessage('No students to send!', 'error');
+                return;
+            }
+            
+            if (confirm(`Send WhatsApp to ${rows.length} students?`)) {
+                // Extract data from table rows
+                rows.forEach((row, index) => {
+                    const cells = row.querySelectorAll('td');
+                    if (cells.length >= 10) {
+                        const name = cells[2].textContent.trim();
+                        const mobile = cells[5].textContent.trim();
+                        const scoreText = cells[7].textContent.trim();
+                        const score = scoreText.split('/')[0];
+                        const rollNumber = cells[4].textContent.trim();
+                        const percentage = cells[8].textContent.replace('%', '').trim();
+                        const testId = cells[1].textContent.trim();
+                        
+                        if (mobile && mobile !== 'N/A') {
+                            setTimeout(() => {
+                                sendStudentWhatsApp(mobile, score, name, rollNumber, percentage, testId);
+                            }, index * 2000);
+                        }
+                    }
+                });
+                showDashboardMessage(`Sending WhatsApp to ${rows.length} students...`, 'success');
+            }
+        }
+
+        async function exportToExcel() {
+            try {
+                const snapshot = await database.ref('historyTestResults').once('value');
+                const resultsData = snapshot.val();
+                const results = [];
+                
+                if (resultsData) {
+                    Object.keys(resultsData).forEach(key => {
+                        results.push(resultsData[key]);
+                    });
+                }
+                
+                if (results.length === 0) {
+                    showDashboardMessage('No data to export!', 'error');
+                    return;
+                }
+                
+                // Create CSV content
+                let csv = 'Test ID,Name,Class,Roll No,Mobile,Test Date,Score,Percentage,Incorrect Questions,Submitted Date\n';
+                results.forEach(r => {
+                    const submitDate = r.testCompleted ? 
+                        new Date(r.testCompleted).toLocaleDateString() : 
+                        new Date(r.timestamp).toLocaleDateString();
+                    csv += `"${r.testId || ''}","${r.name || ''}",${r.class || ''},"${r.rollNumber || ''}","${r.mobile || 'N/A'}","${r.testDate || submitDate}",${r.score || 0},${r.percentage || 0},${r.incorrectQuestions || 0},"${submitDate}"\n`;
+                });
+                
+                // Create and download file
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.setAttribute('download', `History_Test_Results_${new Date().toISOString().split('T')[0]}.csv`);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                showDashboardMessage(`Exported ${results.length} records to CSV!`, 'success');
+            } catch (error) {
+                console.error('Error exporting:', error);
+                showDashboardMessage('Error exporting data', 'error');
+            }
+        }
+
+        async function addManualEntry() {
+            const name = document.getElementById('manualName').value.trim();
+            const roll = document.getElementById('manualRoll').value.trim();
+            const mobile = document.getElementById('manualMobile').value.trim();
+            const testId = document.getElementById('manualTestId').value.trim();
+            const score = parseInt(document.getElementById('manualScore').value) || 0;
+            const day = document.getElementById('manualDay').value.trim();
+            const month = document.getElementById('manualMonth').value;
+            const year = document.getElementById('manualYear').value;
+            
+            if (!name || !roll || !mobile || !testId || !day || !month || !year) {
+                showDashboardMessage('Please fill all required fields!', 'error');
+                return;
+            }
+            
+            if (testId.length !== 3 || !/^\d{3}$/.test(testId)) {
+                showDashboardMessage('Test ID must be 3 digits!', 'error');
+                return;
+            }
+            
+            const formattedDay = day.padStart(2, '0');
+            const testDate = `${formattedDay}/${month}/${year}`;
+            
+            const newStudent = {
+                name: name,
+                class: '9',
+                rollNumber: roll,
+                mobile: mobile,
+                testId: testId,
+                testDate: testDate,
+                score: score,
+                percentage: ((score / questions.length) * 100).toFixed(2),
+                timestamp: new Date().toISOString(),
+                testCompleted: new Date().toISOString(),
+                submitDate: new Date().toLocaleDateString(),
+                source: 'manual',
+                incorrectQuestions: questions.length - score
+            };
+            
+            try {
+                // Save to Firebase
+                const uniqueId = 'manual_' + Date.now();
+                await database.ref('historyTestResults/' + uniqueId).set(newStudent);
+                
+                // Clear form
+                document.getElementById('manualName').value = '';
+                document.getElementById('manualRoll').value = '';
+                document.getElementById('manualMobile').value = '';
+                document.getElementById('manualTestId').value = '';
+                document.getElementById('manualScore').value = '';
+                document.getElementById('manualDay').value = '';
+                document.getElementById('manualMonth').value = '';
+                document.getElementById('manualYear').value = '';
+                
+                // Refresh
+                loadResults();
+                showDashboardMessage(`Added ${name} manually!`, 'success');
+            } catch (error) {
+                console.error('Error saving manual entry:', error);
+                showDashboardMessage('Error saving data', 'error');
+            }
+        }
+
+        function refreshResults() {
+            loadResults();
+            showDashboardMessage('Data refreshed!', 'success');
+        }
+
+        function showDashboardMessage(text, type) {
+            const div = document.getElementById('dashboardMessage');
+            div.textContent = text;
+            div.className = `message ${type}`;
+            div.style.display = 'block';
+            setTimeout(() => div.style.display = 'none', 3000);
+        }
+
+        // Make functions available globally
+        window.sendStudentWhatsApp = sendStudentWhatsApp;
+        window.addManualEntry = addManualEntry;
+        window.refreshResults = refreshResults;
+        window.sendAllWhatsApp = sendAllWhatsApp;
+        window.exportToExcel = exportToExcel;
+        window.logoutTeacher = logoutTeacher;
+        window.applyFilters = applyFilters;
+        window.resetFilters = resetFilters;
+    </script>
+</body>
+</html>
